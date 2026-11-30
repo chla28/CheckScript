@@ -118,7 +118,7 @@ attachés à chaque release ; configuration **Geany** dans
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: chla28/CheckScript@v0.30.0
+- uses: chla28/CheckScript@v0.30.1
   with:
     paths: scripts .github
     fail-under: '6'

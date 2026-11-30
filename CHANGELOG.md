@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.30.1 — 2026-11-30
+
+### Tests
+
+- améliore la couverture (cache, référence, erreurs CLI, menu récents) (3cde32c)
+- retire deux imports inutilisés (486b1bc)
+
+### Maintenance
+
+- Merge pull request #1 from chla28/ccr-47bf1494-zm83tm (530ab60)
+
 ## 0.30.0 — 2026-11-28
 
 ### Features
