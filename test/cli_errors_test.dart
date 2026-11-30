@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:check_script/check_script.dart';
 import 'package:test/test.dart';
 
 import '../bin/check_script.dart' as cli;
