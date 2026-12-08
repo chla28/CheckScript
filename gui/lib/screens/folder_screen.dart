@@ -4,6 +4,7 @@ library;
 
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:check_script/check_script.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ import '../strings.dart';
 import '../widgets/common.dart';
 import '../widgets/history_chart.dart';
 import 'analysis_screen.dart';
+import '../directory_path.dart';
 
 /// Colonne de tri : -2 script, -1 note globale, 0..4 catégorie, 5 problèmes.
 typedef SortKey = int;
@@ -85,8 +87,8 @@ class _FolderScreenState extends State<FolderScreen> {
                   onPressed: state.busy
                       ? null
                       : () async {
-                          final dir = await FilePicker.getDirectoryPath(
-                              dialogTitle: s.openFolder);
+                          final dir = (await FilePicker.pickDirectory(
+                              dialogTitle: s.openFolder))?.toDirectoryPath();
                           if (dir != null) await state.analyzeFolder(dir);
                         },
                   icon: const Icon(Icons.folder_open),
@@ -271,14 +273,14 @@ Future<void> exportHistory(BuildContext context, AppState state,
     {bool perScript = false}) async {
   final s = S(state.lang);
   final messenger = ScaffoldMessenger.of(context);
-  final path = await FilePicker.saveFile(
-    dialogTitle: perScript ? s.exportHistoryScripts : s.exportHistory,
-    fileName: perScript
+  final path = (await getSaveLocation(
+    confirmButtonText: perScript ? s.exportHistoryScripts : s.exportHistory,
+    suggestedName: perScript
         ? 'check-script-history-scripts.csv'
         : 'check-script-history.csv',
-    type: FileType.custom,
-    allowedExtensions: ['csv'],
-  );
+    acceptedTypeGroups: [XTypeGroup(extensions: ['csv'])],
+  ))
+      ?.path;
   if (path == null) return;
   final csv = perScript
       ? historyScriptsCsv(state.folderHistory)

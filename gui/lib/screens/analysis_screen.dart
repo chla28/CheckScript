@@ -4,6 +4,7 @@ library;
 
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:check_script/check_script.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -132,8 +133,8 @@ class _AnalysisScreenState extends State<AnalysisScreen>
 
   Future<void> _open() async {
     final r = await FilePicker.pickFiles(
-        dialogTitle: S(state.lang).openScript, allowMultiple: true);
-    for (final f in r?.files ?? const <PlatformFile>[]) {
+        dialogTitle: S(state.lang).openScript);
+    for (final f in r) {
       final path = f.path;
       if (path != null) await state.analyzeFile(path);
     }
@@ -1139,11 +1140,11 @@ class BaselineButton extends StatelessWidget {
           onPressed: state.busy
               ? null
               : () async {
-                  final r = await FilePicker.pickFiles(
+                  final r = await FilePicker.pickFile(
                       dialogTitle: s.loadBaseline,
                       type: FileType.custom,
                       allowedExtensions: ['json']);
-                  final path = r?.files.single.path;
+                  final path = r?.path;
                   if (path != null) await state.loadBaseline(path);
                 },
           icon: const Icon(Icons.compare_arrows),
@@ -1192,12 +1193,12 @@ Future<void> _setBaseline(BuildContext context, AppState state,
       ? 'baseline'
       : (state.current?.script.path.split('/').last ?? 'script')
           .replaceAll(RegExp(r'\.\w+$'), '');
-  final path = await FilePicker.saveFile(
-    dialogTitle: s.setBaseline,
-    fileName: '$base-baseline.json',
-    type: FileType.custom,
-    allowedExtensions: ['json'],
-  );
+  final path = (await getSaveLocation(
+    confirmButtonText: s.setBaseline,
+    suggestedName: '$base-baseline.json',
+    acceptedTypeGroups: [XTypeGroup(extensions: ['json'])],
+  ))
+      ?.path;
   if (path == null) return;
   try {
     final written = await state.setAsBaseline(path, folder: folder);
@@ -1220,12 +1221,12 @@ Future<void> exportReports(
           .last
           .replaceAll(RegExp(r'\.\w+$'), '')
       : 'check-script';
-  final path = await FilePicker.saveFile(
-    dialogTitle: s.export,
-    fileName: '$base-report.html',
-    type: FileType.custom,
-    allowedExtensions: ['html', 'pdf', 'md', 'adoc', 'json', 'sarif', 'txt'],
-  );
+  final path = (await getSaveLocation(
+    confirmButtonText: s.export,
+    suggestedName: '$base-report.html',
+    acceptedTypeGroups: [XTypeGroup(extensions: ['html', 'pdf', 'md', 'adoc', 'json', 'sarif', 'txt'])],
+  ))
+      ?.path;
   if (path == null) return;
   try {
     await state.export(path, reports);

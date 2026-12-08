@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.2 — 2026-12-08
+
+- Dépendances montées (versions majeures comprises) pour Flutter 3.50.2 / Dart 3.14.2.
+- Code adapté à `file_picker` 13.5 (sélection des dossiers et des fichiers).
+
 ## 0.30.1 — 2026-11-30
 
 ### Tests

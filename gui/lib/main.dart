@@ -27,6 +27,7 @@ import 'help/help_screen.dart';
 import 'help/tips.dart';
 import 'strings.dart';
 import 'widgets/recent_menu.dart';
+import 'directory_path.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -191,10 +192,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openScripts() async {
     if (state.busy) return;
     final r = await FilePicker.pickFiles(
-        dialogTitle: S(state.lang).openScript, allowMultiple: true);
-    if (r == null || !mounted) return;
+        dialogTitle: S(state.lang).openScript);
+    if (r.isEmpty || !mounted) return;
     setState(() => _index = 0);
-    for (final f in r.files) {
+    for (final f in r) {
       final path = f.path;
       if (path != null) await state.analyzeFile(path);
     }
@@ -203,8 +204,8 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Ctrl+Maj+O : choisir un dossier.
   Future<void> _openFolder() async {
     if (state.busy) return;
-    final dir = await FilePicker.getDirectoryPath(
-        dialogTitle: S(state.lang).openFolder);
+    final dir = (await FilePicker.pickDirectory(
+        dialogTitle: S(state.lang).openFolder))?.toDirectoryPath();
     if (dir == null || !mounted) return;
     setState(() => _index = 1);
     await state.analyzeFolder(dir);

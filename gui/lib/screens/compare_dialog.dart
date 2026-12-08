@@ -131,9 +131,9 @@ class _CompareViewState extends State<CompareView> {
         });
 
   Future<PickedReport?> _pick(String title) async {
-    final r = await FilePicker.pickFiles(
+    final r = await FilePicker.pickFile(
         dialogTitle: title, type: FileType.custom, allowedExtensions: ['json']);
-    final path = r?.files.single.path;
+    final path = r?.path;
     if (path == null) return null;
     try {
       return (name: p.basename(path), json: await File(path).readAsString());

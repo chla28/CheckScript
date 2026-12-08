@@ -3,6 +3,7 @@ library;
 
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:check_script/check_script.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -458,9 +459,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _import(BuildContext context) async {
     final s = S(state.lang);
     final messenger = ScaffoldMessenger.of(context);
-    final r = await FilePicker.pickFiles(
+    final r = await FilePicker.pickFile(
         type: FileType.custom, allowedExtensions: ['yaml', 'yml']);
-    final path = r?.files.single.path;
+    final path = r?.path;
     if (path == null) return;
     try {
       await state.importConfig(path);
@@ -475,12 +476,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _export(BuildContext context) async {
     final s = S(state.lang);
     final messenger = ScaffoldMessenger.of(context);
-    final path = await FilePicker.saveFile(
-      dialogTitle: s.exportConfig,
-      fileName: '.checkscript.yaml',
-      type: FileType.custom,
-      allowedExtensions: ['yaml', 'yml'],
-    );
+    final path = (await getSaveLocation(
+    confirmButtonText: s.exportConfig,
+    suggestedName: '.checkscript.yaml',
+    acceptedTypeGroups: [XTypeGroup(extensions: ['yaml', 'yml'])],
+  ))
+      ?.path;
     if (path == null) return;
     try {
       await state.exportConfig(path);
