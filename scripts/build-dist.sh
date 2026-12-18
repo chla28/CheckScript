@@ -45,15 +45,18 @@ BUILD_RPM=false
 BUILD_EDITORS=false
 BUILD_GUI=true
 
+FORCE=false
 for _arg in "$@"; do
   case "$_arg" in
   --install) DO_INSTALL=true ;;
+  --force)   FORCE=true ;;
   --skip-tests) RUN_TESTS=false ;;
   --rpm) BUILD_RPM=true ;;
   --editors) BUILD_EDITORS=true ;;
   --no-gui) BUILD_GUI=false ;;
   --help | -h)
     echo "Usage: $0 [VERSION] [--rpm] [--editors] [--install] [--skip-tests] [--no-gui]"
+    echo "  --force    reconstruit même si dist/ est déjà à jour pour cette version"
     echo "  VERSION       version number (default: ${DEFAULT_VERSION}, read from pubspec.yaml)"
     echo "  --rpm         also builds the RPMs (scripts/build-rpm.sh)"
     echo "  --editors     also builds the VS Code (.vsix) and Eclipse (.zip) extensions"
@@ -83,6 +86,32 @@ ARCH="$(uname -m)"
 DIST_NAME="check_script-${VERSION}-linux-${ARCH}"
 DIST_DIR="${PROJECT_DIR}/dist/${DIST_NAME}"
 ARCHIVE="${PROJECT_DIR}/dist/${DIST_NAME}.tar.gz"
+
+# ── Dist déjà à jour ? ───────────────────────────────────────────────────────
+# L'archive de cette version existe et aucun source n'est plus récent qu'elle :
+# inutile de tout recompiler (--force pour passer outre). Les répertoires
+# générés (dist, build, .dart_tool, .git…) sont exclus, sinon le build
+# lui-même rendrait l'archive « périmée ».
+_root="$(dirname "$(dirname "$ARCHIVE")")"
+if [[ "$FORCE" != true && -f "$ARCHIVE" ]]; then
+  _newer="$(find "$_root" \( -name dist -o -name build -o -name .dart_tool -o -name .git \
+      -o -name node_modules -o -name results -o -name tmp -o -name .gradle \) -prune \
+      -o -type f -newer "$ARCHIVE" ! -name '.flutter-plugins*' -print -quit 2>/dev/null)"
+  _rpm_ok=true
+  if [[ "${BUILD_RPM:-false}" == true ]]; then
+    compgen -G "$_root/dist/rpmbuild/RPMS/*/*${VERSION#v}*.rpm" >/dev/null || _rpm_ok=false
+  fi
+  if [[ -z "$_newer" && "$_rpm_ok" == true ]]; then
+    echo "✓ dist à jour : ${ARCHIVE#"$_root"/} (aucun source plus récent) — rien à recompiler."
+    echo "  (--force pour reconstruire)"
+    if [[ "${DO_INSTALL:-false}" == true && -x "${DIST_DIR:-}/install.sh" ]]; then
+      "${DIST_DIR}/install.sh"
+    fi
+    exit 0
+  fi
+  [[ -n "$_newer" ]] && echo "Source modifié depuis le dernier build : ${_newer#"$_root"/}"
+fi
+unset _root _newer _rpm_ok
 
 cd "$PROJECT_DIR" || exit 1
 
