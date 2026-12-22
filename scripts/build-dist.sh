@@ -201,7 +201,9 @@ fi
 echo ""
 
 # ── Nettoyage ────────────────────────────────────────────────────────────────
-rm -rf "${DIST_DIR:?}"
+# dist/ est vidé en entier (pas seulement ce paquet) : aucune archive ni RPM
+# d'une version précédente ne subsiste.
+rm -rf "$(dirname "${DIST_DIR:?}")"
 mkdir -p "${DIST_DIR}/bin" "${DIST_DIR}/doc" "${DIST_DIR}/completions"
 
 # ── CLI : dart compile exe ───────────────────────────────────────────────────
